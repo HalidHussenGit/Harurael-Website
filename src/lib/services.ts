@@ -146,6 +146,24 @@ export async function getFeaturedServices() {
   return data ?? [];
 }
 
+export async function getServiceBySlug(slug: string) {
+  const { data, error } = await supabase
+    .from('services')
+    .select(`
+      id, title, slug, short_description, full_description, icon, image, published,
+      category:service_categories(id, name, slug)
+    `)
+    .eq('slug', slug)
+    .eq('published', true)
+    .maybeSingle();
+
+  if (error) {
+    console.error(`[services] getServiceBySlug(${slug}):`, error.message);
+    return null;
+  }
+  return data;
+}
+
 // ─────────────────────────────────────────────
 // PORTFOLIO
 // ─────────────────────────────────────────────
@@ -185,6 +203,26 @@ export async function getPortfolioCategories() {
   return data ?? [];
 }
 
+export async function getPortfolioProjectBySlug(slug: string) {
+  const { data, error } = await supabase
+    .from('portfolio_projects')
+    .select(`
+      id, title, slug, description, client, technologies, completion_date,
+      live_url, github_url, featured, published,
+      category:portfolio_categories(id, name, slug),
+      media:portfolio_media(id, url, is_thumbnail, media_type, "order")
+    `)
+    .eq('slug', slug)
+    .eq('published', true)
+    .maybeSingle();
+
+  if (error) {
+    console.error(`[services] getPortfolioProjectBySlug(${slug}):`, error.message);
+    return null;
+  }
+  return data;
+}
+
 // ─────────────────────────────────────────────
 // COURSES
 // ─────────────────────────────────────────────
@@ -221,6 +259,25 @@ export async function getCourseCategories() {
     return [];
   }
   return data ?? [];
+}
+
+export async function getCourseBySlug(slug: string) {
+  const { data, error } = await supabase
+    .from('courses')
+    .select(`
+      id, title, slug, instructor, thumbnail, short_description, full_description,
+      price, duration, level, language, featured, published,
+      category:course_categories(id, name, slug)
+    `)
+    .eq('slug', slug)
+    .eq('published', true)
+    .maybeSingle();
+
+  if (error) {
+    console.error(`[services] getCourseBySlug(${slug}):`, error.message);
+    return null;
+  }
+  return data;
 }
 
 // ─────────────────────────────────────────────

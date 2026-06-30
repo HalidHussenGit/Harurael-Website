@@ -1,6 +1,6 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import { getServices, getServiceCategories } from '../lib/services';
+import Layout from '../../layouts/Layout.astro';
+import { getServices, getServiceCategories } from '../../lib/services';
 
 const [services, categories] = await Promise.all([
   getServices(),
@@ -96,9 +96,19 @@ const fallbackServiceImages = [
                   </div>
                 )}
 
-                <a href="/contact" class="inline-flex items-center bg-gray-900 dark:bg-white text-white dark:text-gray-900 px-8 py-3 rounded-lg font-semibold hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors">
-                  Discuss Your Project
-                </a>
+                <div class="flex flex-wrap gap-3">
+                  {service.slug && (
+                    <a href={`/services/${service.slug}`} class="inline-flex items-center gap-2 bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 text-gray-900 font-bold px-6 py-3 rounded-xl transition-all shadow-md hover:-translate-y-0.5">
+                      Learn More
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                      </svg>
+                    </a>
+                  )}
+                  <a href="/contact" class="inline-flex items-center bg-gray-900 dark:bg-white text-white dark:text-gray-900 px-6 py-3 rounded-xl font-semibold hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors">
+                    Discuss Project
+                  </a>
+                </div>
               </div>
             </div>
           ))}
