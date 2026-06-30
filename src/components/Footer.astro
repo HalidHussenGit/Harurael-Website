@@ -15,8 +15,8 @@ const { settings } = Astro.props;
 const companyName = settings?.company_name || 'Harurael Digital Technologies';
 const companyDescription = settings?.company_description || 'Innovative digital solutions for businesses, organizations, entrepreneurs, and individuals.';
 const email = settings?.email || 'hello@harurael.com';
-const phone = settings?.phone || '+1 (555) 123-4567';
-const address = settings?.address || '200 Pioneer Square, Seattle, WA 98104';
+const phone = '+251974516373';
+const address = 'Addis Ababa, Bole';
 const copyright = settings?.copyright || `© ${new Date().getFullYear()} Harurael Digital Technologies. All rights reserved.`;
 ---
 
@@ -26,10 +26,13 @@ const copyright = settings?.copyright || `© ${new Date().getFullYear()} Harurae
       <!-- Company Info -->
       <div class="lg:col-span-2">
         <a href="/" class="flex items-center gap-3 mb-6 group">
-          <div class="w-10 h-10 bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-xl flex items-center justify-center">
-            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M9 3h6l2 4h-4l2 10h-6l2-10H7l2-4z"/>
-            </svg>
+          <div class="relative">
+            <div class="absolute inset-0 rounded-full bg-yellow-400/20 blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <img
+              src="/harurael_logo-removebg-preview.png"
+              alt="Harurael Logo"
+              class="relative h-10 w-auto object-contain drop-shadow-[0_0_6px_rgba(245,184,0,0.4)] group-hover:scale-110 transition-transform duration-300"
+            />
           </div>
           <span class="text-2xl font-bold text-gray-900 dark:text-white group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors">{companyName.split(' ')[0]}</span>
         </a>
