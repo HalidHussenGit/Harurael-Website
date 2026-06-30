@@ -1,0 +1,98 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="Messages">
+  <div class="mb-6 flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Contact Messages</h1>
+      <p class="text-gray-600 dark:text-gray-400 mt-1">Messages submitted through the public website contact form.</p>
+    </div>
+  </div>
+
+  <div id="loading" class="text-center py-24">
+    <div class="animate-spin h-12 w-12 mx-auto mb-4 border-4 border-emerald-500 rounded-full border-t-transparent"></div>
+    <p class="text-gray-500 dark:text-gray-400">Loading messages...</p>
+  </div>
+
+  <div id="messagesContainer" class="hidden space-y-4"></div>
+
+  <div id="emptyState" class="hidden text-center py-24">
+    <div class="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-2xl flex items-center justify-center mx-auto mb-6">
+      <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+      </svg>
+    </div>
+    <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">No messages yet</h3>
+    <p class="text-gray-500 dark:text-gray-400">Contact form submissions will appear here.</p>
+  </div>
+
+  <script is:inline>
+    const supabaseUrl = 'https://swcsabvkdlaubvixnjlk.supabase.co';
+    const supabaseKey = 'sb_publishable_lwWhJ44S-ogd2-vAh0fhBQ_0ift9JlA';
+    
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    script.onload = async () => {
+      const { createClient } = window.supabase;
+      const supabase = createClient(supabaseUrl, supabaseKey);
+      
+      // Check if user is logged in
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        window.location.href = '/admin/login';
+        return;
+      }
+      
+      // Fetch messages
+      
+      const { data: messages, error } = await supabase
+        .from('contact_messages')
+        .select('*')
+        .order('created_at', { ascending: false });
+        
+      document.getElementById('loading').classList.add('hidden');
+      
+      if (error) {
+        console.error(error);
+        return;
+      }
+      
+      if (!messages || messages.length === 0) {
+        document.getElementById('emptyState').classList.remove('hidden');
+        return;
+      }
+      
+      const container = document.getElementById('messagesContainer');
+      container.classList.remove('hidden');
+      
+      for (const msg of messages) {
+        const el = document.createElement('div');
+        el.className = 'bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700';
+        el.innerHTML = `
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">${msg.name}</h3>
+              <p class="text-gray-600 dark:text-gray-400">${msg.email}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-sm text-gray-500">${new Date(msg.created_at).toLocaleString()}</p>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${msg.read ? 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'}">
+                <span class="w-1.5 h-1.5 rounded-full ${msg.read ? 'bg-gray-400' : 'bg-emerald-500'}"></span>
+                ${msg.read ? 'Read' : 'New'}
+              </span>
+            </div>
+          </div>
+          ${msg.subject ? `<p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Subject: ${msg.subject}</p>` : ''}
+          <p class="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">${msg.message}</p>
+        `;
+        container.appendChild(el);
+        
+        if (!msg.read) {
+          await supabase.from('contact_messages').update({ read: true }).eq('id', msg.id);
+        }
+      }
+    };
+    document.head.appendChild(script);
+  </script>
+</AdminLayout>

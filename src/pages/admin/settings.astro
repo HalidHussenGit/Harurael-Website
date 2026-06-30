@@ -1,0 +1,225 @@
+
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="Settings">
+  <div class="mb-8">
+    <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Settings</h1>
+    <p class="text-gray-600 dark:text-gray-400">Manage your website global and theme settings.</p>
+  </div>
+      <div id="loading" class="text-center py-20">
+        <div class="animate-spin h-12 w-12 mx-auto mb-4 border-4 border-emerald-500 rounded-full border-t-transparent"></div>
+        <p class="text-gray-600 dark:text-gray-400">Loading settings...</p>
+      </div>
+
+      <div id="settingsContent" class="hidden space-y-8">
+        <!-- Website Settings -->
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Website Settings</h2>
+          <form id="websiteSettingsForm" class="space-y-6">
+            <div class="grid md:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Company Name</label>
+                <input id="companyName" type="text" class="w-full px-4 py-3 rounded-xl bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Contact Email</label>
+                <input id="contactEmail" type="email" class="w-full px-4 py-3 rounded-xl bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Contact Phone</label>
+                <input id="contactPhone" type="tel" class="w-full px-4 py-3 rounded-xl bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Contact Address</label>
+                <input id="contactAddress" type="text" class="w-full px-4 py-3 rounded-xl bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+            </div>
+            <div class="grid md:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Hero Title</label>
+                <input id="heroTitle" type="text" class="w-full px-4 py-3 rounded-xl bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Hero CTA Text</label>
+                <input id="heroCtaText" type="text" class="w-full px-4 py-3 rounded-xl bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Hero Subtitle</label>
+              <textarea id="heroSubtitle" rows="3" class="w-full px-4 py-3 rounded-xl bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none"></textarea>
+            </div>
+            <button type="submit" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-6 py-3 rounded-xl font-semibold transition-all shadow-lg hover:shadow-xl">
+              Save Website Settings
+            </button>
+          </form>
+        </div>
+
+        <!-- Theme Settings -->
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Theme Settings</h2>
+          <form id="themeSettingsForm" class="space-y-6">
+            <div class="grid md:grid-cols-3 gap-6">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Primary Color</label>
+                <div class="flex items-center gap-3">
+                  <input id="primaryColor" type="color" class="w-12 h-12 rounded-lg cursor-pointer" />
+                  <input id="primaryColorText" type="text" class="flex-1 px-4 py-3 rounded-xl bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Secondary Color</label>
+                <div class="flex items-center gap-3">
+                  <input id="secondaryColor" type="color" class="w-12 h-12 rounded-lg cursor-pointer" />
+                  <input id="secondaryColorText" type="text" class="flex-1 px-4 py-3 rounded-xl bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Accent Color</label>
+                <div class="flex items-center gap-3">
+                  <input id="accentColor" type="color" class="w-12 h-12 rounded-lg cursor-pointer" />
+                  <input id="accentColorText" type="text" class="flex-1 px-4 py-3 rounded-xl bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none" />
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <input id="darkModeEnabled" type="checkbox" class="w-5 h-5 text-emerald-600 bg-gray-100 border-gray-300 rounded focus:ring-emerald-500" />
+              <label for="darkModeEnabled" class="text-sm font-medium text-gray-700 dark:text-gray-300">Enable Dark Mode</label>
+            </div>
+            <button type="submit" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-6 py-3 rounded-xl font-semibold transition-all shadow-lg hover:shadow-xl">
+              Save Theme Settings
+            </button>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script is:inline>
+    const supabaseUrl = 'https://swcsabvkdlaubvixnjlk.supabase.co';
+    const supabaseKey = 'sb_publishable_lwWhJ44S-ogd2-vAh0fhBQ_0ift9JlA';
+    
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    script.onload = async () => {
+      const { createClient } = window.supabase;
+      const supabase = createClient(supabaseUrl, supabaseKey);
+      
+      // Check if user is logged in
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        window.location.href = '/admin/login';
+        return;
+      }
+      
+      let settingsId = null;
+      let themeId = null;
+      
+      // Load settings
+      async function loadSettings() {
+        const [settingsRes, themeRes] = await Promise.all([
+          supabase.from('website_settings').select('*').limit(1).single(),
+          supabase.from('theme_settings').select('*').limit(1).single()
+        ]);
+        
+        const settings = settingsRes.data;
+        const theme = themeRes.data;
+        
+        if (settings) {
+          settingsId = settings.id;
+          document.getElementById('companyName').value = settings.company_name || '';
+          document.getElementById('contactEmail').value = settings.contact_email || '';
+          document.getElementById('contactPhone').value = settings.contact_phone || '';
+          document.getElementById('contactAddress').value = settings.contact_address || '';
+          document.getElementById('heroTitle').value = settings.hero_title || '';
+          document.getElementById('heroSubtitle').value = settings.hero_subtitle || '';
+          document.getElementById('heroCtaText').value = settings.hero_cta_text || '';
+        }
+        
+        if (theme) {
+          themeId = theme.id;
+          document.getElementById('primaryColor').value = theme.primary_color || '#10b981';
+          document.getElementById('primaryColorText').value = theme.primary_color || '#10b981';
+          document.getElementById('secondaryColor').value = theme.secondary_color || '#059669';
+          document.getElementById('secondaryColorText').value = theme.secondary_color || '#059669';
+          document.getElementById('accentColor').value = theme.accent_color || '#0d9488';
+          document.getElementById('accentColorText').value = theme.accent_color || '#0d9488';
+          document.getElementById('darkModeEnabled').checked = theme.dark_mode_enabled !== false;
+        }
+        
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('settingsContent').classList.remove('hidden');
+      }
+      
+      await loadSettings();
+      
+      // Color picker sync
+      document.getElementById('primaryColor').addEventListener('input', (e) => {
+        document.getElementById('primaryColorText').value = e.target.value;
+      });
+      document.getElementById('primaryColorText').addEventListener('input', (e) => {
+        document.getElementById('primaryColor').value = e.target.value;
+      });
+      document.getElementById('secondaryColor').addEventListener('input', (e) => {
+        document.getElementById('secondaryColorText').value = e.target.value;
+      });
+      document.getElementById('secondaryColorText').addEventListener('input', (e) => {
+        document.getElementById('secondaryColor').value = e.target.value;
+      });
+      document.getElementById('accentColor').addEventListener('input', (e) => {
+        document.getElementById('accentColorText').value = e.target.value;
+      });
+      document.getElementById('accentColorText').addEventListener('input', (e) => {
+        document.getElementById('accentColor').value = e.target.value;
+      });
+      
+      // Website settings form
+      document.getElementById('websiteSettingsForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const data = {
+          company_name: document.getElementById('companyName').value,
+          contact_email: document.getElementById('contactEmail').value,
+          contact_phone: document.getElementById('contactPhone').value,
+          contact_address: document.getElementById('contactAddress').value,
+          hero_title: document.getElementById('heroTitle').value,
+          hero_subtitle: document.getElementById('heroSubtitle').value,
+          hero_cta_text: document.getElementById('heroCtaText').value
+        };
+        
+        if (settingsId) {
+          await supabase.from('website_settings').update(data).eq('id', settingsId);
+        } else {
+          const { data: newSettings, error } = await supabase.from('website_settings').insert([data]).select('*').single();
+          if (newSettings) settingsId = newSettings.id;
+        }
+        
+        alert('Website settings saved!');
+      });
+      
+      // Theme settings form
+      document.getElementById('themeSettingsForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const data = {
+          primary_color: document.getElementById('primaryColor').value,
+          secondary_color: document.getElementById('secondaryColor').value,
+          accent_color: document.getElementById('accentColor').value,
+          dark_mode_enabled: document.getElementById('darkModeEnabled').checked
+        };
+        
+        if (themeId) {
+          await supabase.from('theme_settings').update(data).eq('id', themeId);
+        } else {
+          const { data: newTheme, error } = await supabase.from('theme_settings').insert([data]).select('*').single();
+          if (newTheme) themeId = newTheme.id;
+        }
+        
+        alert('Theme settings saved!');
+      });
+    };
+    document.head.appendChild(script);
+  </script>
+</AdminLayout>
+

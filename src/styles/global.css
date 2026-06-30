@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-accent:        245 184 0;   /* gold-500 */
+    --color-accent-light:  254 249 215; /* gold-100 */
+    --color-accent-dark:   212 151 0;   /* gold-600 */
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #1a1a1a;
+  }
+}
+
+@layer utilities {
+  @keyframes shimmer {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(200%); }
+  }
+
+  @keyframes goldPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245,184,0,0); }
+    50%       { box-shadow: 0 0 24px 6px rgba(245,184,0,0.35); }
+  }
+
+  .gold-glow {
+    animation: goldPulse 3s ease-in-out infinite;
+  }
+
+  /* Warm gold gradient text utility */
+  .text-gold-gradient {
+    background: linear-gradient(135deg, #f5b800 0%, #fcd034 50%, #d49700 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Subtle warm background tint for sections */
+  .bg-warm {
+    background-color: #fffdf0;
+  }
+}

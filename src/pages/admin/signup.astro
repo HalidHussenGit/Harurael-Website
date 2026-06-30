@@ -1,0 +1,156 @@
+---
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout title="Sign Up - Harurael Admin">
+  <div class="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+      <div class="text-center">
+        <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600">
+          <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 3h6l2 4h-4l2 10h-6l2-10H7l2-4z"/>
+          </svg>
+        </div>
+        <h2 class="mt-6 text-3xl font-extrabold text-gray-900 dark:text-white">
+          Create your account
+        </h2>
+        <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+          Join the Harurael admin team
+        </p>
+      </div>
+      
+      <form id="signupForm" class="mt-8 space-y-6">
+        <div class="space-y-4">
+          <div>
+            <label for="fullName" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              Full name
+            </label>
+            <input
+              id="fullName"
+              name="fullName"
+              type="text"
+              required
+              class="mt-1 appearance-none relative block w-full px-4 py-3 border border-gray-300 dark:border-gray-700 placeholder-gray-500 text-gray-900 dark:text-white bg-white dark:bg-gray-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
+              placeholder="Full name"
+            />
+          </div>
+          <div>
+            <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              Email address
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              required
+              class="mt-1 appearance-none relative block w-full px-4 py-3 border border-gray-300 dark:border-gray-700 placeholder-gray-500 text-gray-900 dark:text-white bg-white dark:bg-gray-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
+              placeholder="Email address"
+            />
+          </div>
+          <div>
+            <label for="password" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              Password
+            </label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              required
+              minlength="6"
+              class="mt-1 appearance-none relative block w-full px-4 py-3 border border-gray-300 dark:border-gray-700 placeholder-gray-500 text-gray-900 dark:text-white bg-white dark:bg-gray-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
+              placeholder="Password (at least 6 characters)"
+            />
+          </div>
+        </div>
+
+        <div>
+          <button
+            type="submit"
+            id="signupBtn"
+            class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-semibold rounded-xl text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-all shadow-lg hover:shadow-xl"
+          >
+            <span id="signupText">Create account</span>
+            <svg id="signupSpinner" class="animate-spin ml-2 h-5 w-5 text-white hidden" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+          </button>
+        </div>
+        <div id="signupError" class="text-red-500 text-sm text-center hidden"></div>
+        <div id="signupSuccess" class="text-emerald-600 text-sm text-center hidden">
+          Account created successfully! Check your email to confirm your account.
+        </div>
+
+        <div class="text-center mt-6">
+          <p class="text-sm text-gray-600 dark:text-gray-400">
+            Already have an account?
+            <a href="/admin/login" class="font-medium text-emerald-600 hover:text-emerald-500">
+              Sign in
+            </a>
+          </p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script is:inline>
+    const supabaseUrl = 'https://swcsabvkdlaubvixnjlk.supabase.co';
+    const supabaseKey = 'sb_publishable_lwWhJ44S-ogd2-vAh0fhBQ_0ift9JlA';
+    
+    // Create Supabase client directly here for client-side
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    script.onload = () => {
+      const { createClient } = window.supabase;
+      const supabase = createClient(supabaseUrl, supabaseKey);
+      
+      const signupForm = document.getElementById('signupForm');
+      const signupBtn = document.getElementById('signupBtn');
+      const signupText = document.getElementById('signupText');
+      const signupSpinner = document.getElementById('signupSpinner');
+      const signupError = document.getElementById('signupError');
+      const signupSuccess = document.getElementById('signupSuccess');
+      
+      signupForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const fullName = document.getElementById('fullName').value;
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        
+        signupBtn.disabled = true;
+        signupText.textContent = 'Creating account...';
+        signupSpinner.classList.remove('hidden');
+        signupError.classList.add('hidden');
+        signupSuccess.classList.add('hidden');
+        
+        try {
+          const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              data: {
+                full_name: fullName
+              }
+            }
+          });
+          
+          if (error) {
+            throw error;
+          }
+          
+          signupSuccess.classList.remove('hidden');
+          
+        } catch (err) {
+          signupError.textContent = err.message || 'An error occurred during sign up';
+          signupError.classList.remove('hidden');
+        } finally {
+          signupBtn.disabled = false;
+          signupText.textContent = 'Create account';
+          signupSpinner.classList.add('hidden');
+        }
+      });
+    };
+    document.head.appendChild(script);
+  </script>
+</Layout>
