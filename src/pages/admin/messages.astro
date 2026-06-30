@@ -11,7 +11,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   </div>
 
   <div id="loading" class="text-center py-24">
-    <div class="animate-spin h-12 w-12 mx-auto mb-4 border-4 border-emerald-500 rounded-full border-t-transparent"></div>
+    <div class="animate-spin h-12 w-12 mx-auto mb-4 border-4 border-yellow-500 rounded-full border-t-transparent"></div>
     <p class="text-gray-500 dark:text-gray-400">Loading messages...</p>
   </div>
 
@@ -77,8 +77,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             </div>
             <div class="text-right">
               <p class="text-sm text-gray-500">${new Date(msg.created_at).toLocaleString()}</p>
-              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${msg.read ? 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'}">
-                <span class="w-1.5 h-1.5 rounded-full ${msg.read ? 'bg-gray-400' : 'bg-emerald-500'}"></span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${msg.read ? 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400' : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'}">
+                <span class="w-1.5 h-1.5 rounded-full ${msg.read ? 'bg-gray-400' : 'bg-yellow-500'}"></span>
                 ${msg.read ? 'Read' : 'New'}
               </span>
             </div>

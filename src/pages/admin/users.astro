@@ -11,7 +11,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   </div>
 
   <div id="loading" class="text-center py-20">
-    <div class="animate-spin h-12 w-12 mx-auto mb-4 border-4 border-emerald-500 rounded-full border-t-transparent"></div>
+    <div class="animate-spin h-12 w-12 mx-auto mb-4 border-4 border-yellow-500 rounded-full border-t-transparent"></div>
     <p class="text-gray-600 dark:text-gray-400">Loading users...</p>
   </div>
 
@@ -95,7 +95,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         row.innerHTML = `
           <td class="px-6 py-4 whitespace-nowrap">
             <div class="flex items-center">
-              <div class="flex-shrink-0 h-10 w-10 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 flex items-center justify-center text-white font-semibold">
+              <div class="flex-shrink-0 h-10 w-10 rounded-full bg-gradient-to-r from-yellow-500 to-yellow-600 flex items-center justify-center text-gray-900 font-semibold">
                 ${profile.full_name ? profile.full_name.charAt(0).toUpperCase() : profile.email.charAt(0).toUpperCase()}
               </div>
               <div class="ml-4">
@@ -109,7 +109,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             ${profile.email}
           </td>
           <td class="px-6 py-4 whitespace-nowrap">
-            <select data-user-id="${profile.id}" class="role-select text-sm rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 px-3 py-2 focus:ring-emerald-500 focus:border-emerald-500">
+            <select data-user-id="${profile.id}" class="role-select text-sm rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 px-3 py-2 focus:ring-yellow-500 focus:border-yellow-500">
               <option value="editor" ${profile.role === 'editor' ? 'selected' : ''}>Editor</option>
               <option value="admin" ${profile.role === 'admin' ? 'selected' : ''}>Admin</option>
               <option value="super_admin" ${profile.role === 'super_admin' ? 'selected' : ''}>Super Admin</option>

@@ -26,15 +26,15 @@ const { title } = Astro.props;
                 200: '#a7f3d0',
                 300: '#6ee7b7',
                 400: '#34d399',
-                500: '#10b981',
-                600: '#059669',
+                500: '#f5b800',
+                600: '#d49700',
                 700: '#047857',
                 800: '#065f46',
                 900: '#064e3b'
               },
               emerald: {
-                500: '#10b981',
-                600: '#059669'
+                500: '#f5b800',
+                600: '#d49700'
               }
             }
           }
@@ -46,11 +46,11 @@ const { title } = Astro.props;
         transition: all 0.2s ease;
       }
       .sidebar-item:hover {
-        background: linear-gradient(90deg, rgba(16, 185, 129, 0.1) 0%, transparent 100%);
+        background: linear-gradient(90deg, rgba(245, 184, 0, 0.1) 0%, transparent 100%);
       }
       .sidebar-item.active {
-        background: linear-gradient(90deg, rgba(16, 185, 129, 0.2) 0%, transparent 100%);
-        border-left: 3px solid #10b981;
+        background: linear-gradient(90deg, rgba(245, 184, 0, 0.2) 0%, transparent 100%);
+        border-left: 3px solid #f5b800;
       }
     </style>
   </head>
@@ -64,11 +64,11 @@ const { title } = Astro.props;
           </svg>
         </button>
         <div class="flex items-center gap-3">
-          <div class="w-8 h-8 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 flex items-center justify-center">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-r from-yellow-500 to-yellow-600 flex items-center justify-center">
             <span class="text-white font-bold">H</span>
           </div>
           <span class="text-xl font-bold text-gray-900 dark:text-white">Harurael</span>
-          <span class="px-2 py-0.5 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 text-xs font-semibold rounded">Admin</span>
+          <span class="px-2 py-0.5 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 text-xs font-semibold rounded">Admin</span>
         </div>
       </div>
 
@@ -86,7 +86,7 @@ const { title } = Astro.props;
           <svg class="w-6 h-6 text-gray-600 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
           </svg>
-          <span class="absolute top-1 right-1 w-2 h-2 bg-emerald-500 rounded-full"></span>
+          <span class="absolute top-1 right-1 w-2 h-2 bg-yellow-500 rounded-full"></span>
         </button>
 
         <!-- Quick Actions -->
@@ -98,7 +98,7 @@ const { title } = Astro.props;
 
         <!-- Admin Profile -->
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 flex items-center justify-center text-white font-semibold">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-r from-yellow-500 to-yellow-600 flex items-center justify-center text-gray-900 font-semibold">
             A
           </div>
           <div class="hidden md:block">

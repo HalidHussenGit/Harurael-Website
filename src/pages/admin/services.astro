@@ -12,7 +12,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     </div>
     <button
       id="addServiceBtn"
-      class="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-5 py-2.5 rounded-xl font-semibold transition-all shadow-lg shadow-emerald-500/25 hover:shadow-xl hover:-translate-y-0.5"
+      class="inline-flex items-center gap-2 bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-gray-900 px-5 py-2.5 rounded-xl font-semibold transition-all shadow-lg shadow-yellow-500/25 hover:shadow-xl hover:-translate-y-0.5"
     >
       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
@@ -35,14 +35,14 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       </div>
     </div>
     <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 flex items-center gap-4">
-      <div class="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/30 rounded-xl flex items-center justify-center">
-        <svg class="w-6 h-6 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div class="w-12 h-12 bg-yellow-100 dark:bg-yellow-900/30 rounded-xl flex items-center justify-center">
+        <svg class="w-6 h-6 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
         </svg>
       </div>
       <div>
         <p class="text-sm text-gray-500 dark:text-gray-400">Published</p>
-        <p id="statPublished" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">—</p>
+        <p id="statPublished" class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">—</p>
       </div>
     </div>
     <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 flex items-center gap-4">
@@ -68,12 +68,12 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         id="searchInput"
         type="text"
         placeholder="Search services..."
-        class="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+        class="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:ring-2 focus:ring-yellow-500 outline-none text-sm"
       />
     </div>
     <select
       id="filterStatus"
-      class="px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+      class="px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:ring-2 focus:ring-yellow-500 outline-none text-sm"
     >
       <option value="all">All Status</option>
       <option value="published">Published</option>
@@ -82,7 +82,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     </select>
     <select
       id="filterCategory"
-      class="px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+      class="px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white focus:ring-2 focus:ring-yellow-500 outline-none text-sm"
     >
       <option value="all">All Categories</option>
     </select>
@@ -90,7 +90,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   <!-- Loading State -->
   <div id="loadingState" class="text-center py-24">
-    <div class="animate-spin h-12 w-12 mx-auto mb-4 border-4 border-emerald-500 rounded-full border-t-transparent"></div>
+    <div class="animate-spin h-12 w-12 mx-auto mb-4 border-4 border-yellow-500 rounded-full border-t-transparent"></div>
     <p class="text-gray-500 dark:text-gray-400">Loading services...</p>
   </div>
 
@@ -123,7 +123,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     <p class="text-gray-500 dark:text-gray-400 mb-6">Get started by adding your first service.</p>
     <button
       onclick="document.getElementById('addServiceBtn').click()"
-      class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl font-semibold transition-colors"
+      class="inline-flex items-center gap-2 bg-yellow-600 hover:bg-yellow-700 text-white px-5 py-2.5 rounded-xl font-semibold transition-colors"
     >
       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
@@ -178,7 +178,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
                 type="text"
                 required
                 placeholder="e.g. Custom Software Development"
-                class="w-full px-4 py-2.5 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+                class="w-full px-4 py-2.5 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-yellow-500 outline-none text-sm"
               />
             </div>
             <div>
@@ -187,7 +187,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
                 id="serviceSlug"
                 type="text"
                 placeholder="auto-generated-from-title"
-                class="w-full px-4 py-2.5 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+                class="w-full px-4 py-2.5 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 focus:ring-2 focus:ring-yellow-500 outline-none text-sm"
               />
             </div>
           </div>
@@ -198,7 +198,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
               <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Category</label>
               <select
                 id="serviceCategory"
-                class="w-full px-4 py-2.5 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+                class="w-full px-4 py-2.5 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-yellow-500 outline-none text-sm"
               >
                 <option value="">— No category —</option>
               </select>
@@ -210,7 +210,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
                 type="text"
                 placeholder="💻"
                 maxlength="4"
-                class="w-full px-4 py-2.5 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+                class="w-full px-4 py-2.5 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-yellow-500 outline-none text-sm"
               />
             </div>
           </div>
@@ -224,7 +224,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
               id="serviceShortDesc"
               rows="2"
               placeholder="Brief summary shown on cards and previews..."
-              class="w-full px-4 py-2.5 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none text-sm resize-none"
+              class="w-full px-4 py-2.5 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-yellow-500 outline-none text-sm resize-none"
             ></textarea>
           </div>
 
@@ -235,7 +235,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
               id="serviceFullDesc"
               rows="4"
               placeholder="Detailed description of this service..."
-              class="w-full px-4 py-2.5 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
+              class="w-full px-4 py-2.5 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white focus:ring-2 focus:ring-yellow-500 outline-none text-sm"
             ></textarea>
           </div>
 
@@ -244,7 +244,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Service Image</label>
             <div
               id="imageDropZone"
-              class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-6 text-center cursor-pointer hover:border-emerald-500 dark:hover:border-emerald-500 transition-colors"
+              class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-6 text-center cursor-pointer hover:border-yellow-500 dark:hover:border-yellow-500 transition-colors"
             >
               <!-- Image preview -->
               <div id="imagePreview" class="hidden mb-3">
@@ -262,8 +262,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
               <input id="serviceImageUrl" type="hidden" />
             </div>
             <div id="uploadProgress" class="hidden mt-2">
-              <div class="flex items-center gap-2 text-sm text-emerald-600">
-                <div class="animate-spin w-4 h-4 border-2 border-emerald-500 rounded-full border-t-transparent"></div>
+              <div class="flex items-center gap-2 text-sm text-yellow-600">
+                <div class="animate-spin w-4 h-4 border-2 border-yellow-500 rounded-full border-t-transparent"></div>
                 <span>Uploading to Supabase Storage...</span>
               </div>
             </div>
@@ -278,7 +278,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             <label class="flex items-center gap-3 cursor-pointer">
               <div class="relative">
                 <input type="checkbox" id="servicePublished" class="sr-only peer" checked />
-                <div class="w-11 h-6 bg-gray-200 dark:bg-gray-700 rounded-full peer-checked:bg-emerald-500 transition-colors"></div>
+                <div class="w-11 h-6 bg-gray-200 dark:bg-gray-700 rounded-full peer-checked:bg-yellow-500 transition-colors"></div>
                 <div class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform peer-checked:translate-x-5"></div>
               </div>
               <div>
@@ -323,7 +323,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
               <button
                 type="submit"
                 id="submitBtn"
-                class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-semibold transition-all shadow-lg shadow-emerald-500/25 text-sm flex items-center gap-2"
+                class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-gray-900 font-semibold transition-all shadow-lg shadow-yellow-500/25 text-sm flex items-center gap-2"
               >
                 <span id="submitText">Save & Publish</span>
                 <div id="submitSpinner" class="hidden animate-spin w-4 h-4 border-2 border-white rounded-full border-t-transparent"></div>
@@ -440,7 +440,7 @@ async function boot() {
 
     text.textContent = msg;
     inner.className  = `flex items-center gap-3 px-5 py-4 rounded-xl shadow-xl text-white text-sm font-medium max-w-sm ${
-      type === 'success' ? 'bg-emerald-600' : 'bg-red-600'
+      type === 'success' ? 'bg-yellow-600' : 'bg-red-600'
     }`;
     icon.innerHTML = type === 'success'
       ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>'
@@ -563,7 +563,7 @@ async function boot() {
         <td class="px-6 py-4">
           <div class="flex flex-wrap gap-1.5">
             ${service.published
-              ? '<span class="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 text-xs font-semibold rounded-full"><span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>Published</span>'
+              ? '<span class="inline-flex items-center gap-1 px-2.5 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 text-xs font-semibold rounded-full"><span class="w-1.5 h-1.5 bg-yellow-500 rounded-full"></span>Published</span>'
               : '<span class="inline-flex items-center gap-1 px-2.5 py-1 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 text-xs font-semibold rounded-full"><span class="w-1.5 h-1.5 bg-gray-400 rounded-full"></span>Draft</span>'}
             ${service.featured
               ? '<span class="px-2.5 py-1 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-xs font-semibold rounded-full">★ Featured</span>'
@@ -587,7 +587,7 @@ async function boot() {
               title="${service.published ? 'Unpublish' : 'Publish'}"
             >
               ${service.published
-                ? '<svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>'
+                ? '<svg class="w-4 h-4 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>'
                 : '<svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>'}
             </button>
 
@@ -751,16 +751,16 @@ async function boot() {
 
   imageDropZone.addEventListener('dragover', e => {
     e.preventDefault();
-    imageDropZone.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-900/10');
+    imageDropZone.classList.add('border-yellow-500', 'bg-yellow-50', 'dark:bg-yellow-900/10');
   });
 
   imageDropZone.addEventListener('dragleave', () => {
-    imageDropZone.classList.remove('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-900/10');
+    imageDropZone.classList.remove('border-yellow-500', 'bg-yellow-50', 'dark:bg-yellow-900/10');
   });
 
   imageDropZone.addEventListener('drop', e => {
     e.preventDefault();
-    imageDropZone.classList.remove('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-900/10');
+    imageDropZone.classList.remove('border-yellow-500', 'bg-yellow-50', 'dark:bg-yellow-900/10');
     const file = e.dataTransfer?.files?.[0];
     if (file && file.type.startsWith('image/')) handleImageUpload(file, supabase);
   });

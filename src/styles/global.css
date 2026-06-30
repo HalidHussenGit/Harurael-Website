@@ -4,9 +4,9 @@
 
 @layer base {
   :root {
-    --color-accent:        245 184 0;   /* gold-500 */
-    --color-accent-light:  254 249 215; /* gold-100 */
-    --color-accent-dark:   212 151 0;   /* gold-600 */
+    --color-accent:        245 184 0;   /* yellow-500 */
+    --color-accent-light:  254 249 215; /* yellow-100 */
+    --color-accent-dark:   212 151 0;   /* yellow-600 */
   }
 
   body {
