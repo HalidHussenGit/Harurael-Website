@@ -61,7 +61,7 @@ function DashboardPage() {
 
         // Aggregate 7-day logs
         const daysOfWeek = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-        const chartData = [];
+        const chartData: { day: string; dateStr: string; visitors: number; views: number }[] = [];
         for (let i = 6; i >= 0; i--) {
           const d = new Date();
           d.setDate(d.getDate() - i);
