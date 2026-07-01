@@ -101,17 +101,25 @@ export async function getServices() {
   const { data, error } = await supabase
     .from('services')
     .select(`
-      id, title, slug, short_description, full_description, icon, image, featured, published,
+      id, title, slug, description, content, icon_name, image_url, is_featured, status,
       category:service_categories(id, name, slug, description)
     `)
-    .eq('published', true)
+    .eq('status', 'published')
     .order('created_at', { ascending: true });
 
   if (error) {
     console.error('[services] getServices:', error.message);
     return [];
   }
-  return data ?? [];
+  return (data ?? []).map(s => ({
+    ...s,
+    short_description: s.description,
+    full_description: s.content,
+    icon: s.icon_name,
+    image: s.image_url,
+    featured: s.is_featured,
+    published: s.status === 'published'
+  }));
 }
 
 export async function getServiceCategories() {
@@ -131,11 +139,11 @@ export async function getFeaturedServices() {
   const { data, error } = await supabase
     .from('services')
     .select(`
-      id, title, slug, short_description, icon, image,
+      id, title, slug, description, icon_name, image_url, is_featured, status,
       category:service_categories(name)
     `)
-    .eq('published', true)
-    .eq('featured', true)
+    .eq('status', 'published')
+    .eq('is_featured', true)
     .order('created_at', { ascending: true })
     .limit(6);
 
@@ -143,25 +151,41 @@ export async function getFeaturedServices() {
     console.error('[services] getFeaturedServices:', error.message);
     return [];
   }
-  return data ?? [];
+  return (data ?? []).map(s => ({
+    ...s,
+    short_description: s.description,
+    icon: s.icon_name,
+    image: s.image_url,
+    featured: s.is_featured,
+    published: s.status === 'published'
+  }));
 }
 
 export async function getServiceBySlug(slug: string) {
   const { data, error } = await supabase
     .from('services')
     .select(`
-      id, title, slug, short_description, full_description, icon, image, published,
+      id, title, slug, description, content, icon_name, image_url, is_featured, status,
       category:service_categories(id, name, slug)
     `)
     .eq('slug', slug)
-    .eq('published', true)
+    .eq('status', 'published')
     .maybeSingle();
 
   if (error) {
     console.error(`[services] getServiceBySlug(${slug}):`, error.message);
     return null;
   }
-  return data;
+  if (!data) return null;
+  return {
+    ...data,
+    short_description: data.description,
+    full_description: data.content,
+    icon: data.icon_name,
+    image: data.image_url,
+    featured: data.is_featured,
+    published: data.status === 'published'
+  };
 }
 
 // ─────────────────────────────────────────────
@@ -172,14 +196,14 @@ export async function getPortfolioProjects(featuredOnly = false) {
   let query = supabase
     .from('portfolio_projects')
     .select(`
-      id, title, slug, description, client, technologies, completion_date,
-      live_url, github_url, featured, published,
+      id, title, slug, description, client_name, technologies, completion_date,
+      project_url, github_url, is_featured, status,
       category:portfolio_categories(id, name, slug),
       media:portfolio_media(id, url, is_thumbnail, media_type, "order")
     `)
-    .eq('published', true);
+    .eq('status', 'published');
 
-  if (featuredOnly) query = query.eq('featured', true);
+  if (featuredOnly) query = query.eq('is_featured', true);
 
   const { data, error } = await query.order('created_at', { ascending: false }).limit(9);
 
@@ -187,7 +211,13 @@ export async function getPortfolioProjects(featuredOnly = false) {
     console.error('[services] getPortfolioProjects:', error.message);
     return [];
   }
-  return data ?? [];
+  return (data ?? []).map(p => ({
+    ...p,
+    client: p.client_name,
+    live_url: p.project_url,
+    featured: p.is_featured,
+    published: p.status === 'published'
+  }));
 }
 
 export async function getPortfolioCategories() {
@@ -207,20 +237,27 @@ export async function getPortfolioProjectBySlug(slug: string) {
   const { data, error } = await supabase
     .from('portfolio_projects')
     .select(`
-      id, title, slug, description, client, technologies, completion_date,
-      live_url, github_url, featured, published,
+      id, title, slug, description, client_name, technologies, completion_date,
+      project_url, github_url, is_featured, status,
       category:portfolio_categories(id, name, slug),
       media:portfolio_media(id, url, is_thumbnail, media_type, "order")
     `)
     .eq('slug', slug)
-    .eq('published', true)
+    .eq('status', 'published')
     .maybeSingle();
 
   if (error) {
     console.error(`[services] getPortfolioProjectBySlug(${slug}):`, error.message);
     return null;
   }
-  return data;
+  if (!data) return null;
+  return {
+    ...data,
+    client: data.client_name,
+    live_url: data.project_url,
+    featured: data.is_featured,
+    published: data.status === 'published'
+  };
 }
 
 // ─────────────────────────────────────────────
@@ -231,13 +268,13 @@ export async function getCourses(featuredOnly = false) {
   let query = supabase
     .from('courses')
     .select(`
-      id, title, slug, instructor, thumbnail, short_description,
-      price, duration, level, language, featured, published,
+      id, title, slug, instructor, thumbnail_url, description,
+      price, duration, level, language, is_featured, status,
       category:course_categories(id, name, slug)
     `)
-    .eq('published', true);
+    .eq('status', 'published');
 
-  if (featuredOnly) query = query.eq('featured', true);
+  if (featuredOnly) query = query.eq('is_featured', true);
 
   const { data, error } = await query.order('created_at', { ascending: false });
 
@@ -245,7 +282,13 @@ export async function getCourses(featuredOnly = false) {
     console.error('[services] getCourses:', error.message);
     return [];
   }
-  return data ?? [];
+  return (data ?? []).map(c => ({
+    ...c,
+    thumbnail: c.thumbnail_url,
+    short_description: c.description,
+    featured: c.is_featured,
+    published: c.status === 'published'
+  }));
 }
 
 export async function getCourseCategories() {
@@ -265,19 +308,26 @@ export async function getCourseBySlug(slug: string) {
   const { data, error } = await supabase
     .from('courses')
     .select(`
-      id, title, slug, instructor, thumbnail, short_description, full_description,
-      price, duration, level, language, featured, published,
+      id, title, slug, instructor, thumbnail_url, description, full_description,
+      price, duration, level, language, is_featured, status,
       category:course_categories(id, name, slug)
     `)
     .eq('slug', slug)
-    .eq('published', true)
+    .eq('status', 'published')
     .maybeSingle();
 
   if (error) {
     console.error(`[services] getCourseBySlug(${slug}):`, error.message);
     return null;
   }
-  return data;
+  if (!data) return null;
+  return {
+    ...data,
+    thumbnail: data.thumbnail_url,
+    short_description: data.description,
+    featured: data.is_featured,
+    published: data.status === 'published'
+  };
 }
 
 // ─────────────────────────────────────────────

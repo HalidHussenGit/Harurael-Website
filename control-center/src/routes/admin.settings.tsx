@@ -51,8 +51,7 @@ function SettingsPage() {
 
   // System parameters
   const [maintenanceMode, setMaintenanceMode] = useState(false);
-  const [backupsChecked, setBackupsChecked] = useState(true);
-  const [twoFactorAuth, setTwoFactorAuth] = useState(false);
+  const [togglingMaintenance, setTogglingMaintenance] = useState(false);
 
   useEffect(() => {
     loadSettings();
@@ -83,6 +82,7 @@ function SettingsPage() {
             ...(row.social_links || {}),
           },
         });
+        setMaintenanceMode(row.maintenance_mode ?? false);
       }
     } catch (err: any) {
       console.error(err);
@@ -132,6 +132,23 @@ function SettingsPage() {
       setToast({ type: "error", message: err.message || "Failed to update configuration settings." });
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleMaintenanceToggle(next: boolean) {
+    setTogglingMaintenance(true);
+    try {
+      const { error } = await supabase
+        .from("website_settings")
+        .update({ maintenance_mode: next, updated_at: new Date().toISOString() })
+        .eq("id", data.id!);
+      if (error) throw error;
+      setMaintenanceMode(next);
+      setToast({ type: "success", message: `Maintenance mode ${next ? "enabled" : "disabled"}.` });
+    } catch (err: any) {
+      setToast({ type: "error", message: "Failed to update maintenance mode: " + err.message });
+    } finally {
+      setTogglingMaintenance(false);
     }
   }
 
@@ -271,32 +288,62 @@ function SettingsPage() {
               </h3>
 
               <div className="p-4 rounded-xl border space-y-4" style={{ borderColor: "var(--border)", background: "var(--background)" }}>
-                <Switch
-                  label="Maintenance Mode (Hides public pages behind alert landing)"
-                  checked={maintenanceMode}
-                  onChange={setMaintenanceMode}
-                />
-                
-                <Switch
-                  label="Enforce Two-Factor Authentication (2FA) for admin log credentials"
-                  checked={twoFactorAuth}
-                  onChange={setTwoFactorAuth}
-                />
+                {/* Wired to website_settings.maintenance_mode */}
+                <div className="flex items-center justify-between gap-3">
+                  <Switch
+                    label="Maintenance Mode (Hides public pages behind alert landing)"
+                    checked={maintenanceMode}
+                    onChange={handleMaintenanceToggle}
+                  />
+                  {togglingMaintenance && <Spinner size={14} />}
+                </div>
 
-                <Switch
-                  label="Automatic Database Backup (Performs background backups daily)"
-                  checked={backupsChecked}
-                  onChange={setBackupsChecked}
-                />
+                {/* Requires Supabase Auth MFA — not wired yet */}
+                <div
+                  title="2FA requires Supabase Auth MFA configuration — not available via client SDK alone. Enable via Supabase Dashboard → Auth → MFA."
+                  className="opacity-50 cursor-not-allowed select-none"
+                >
+                  <Switch
+                    label="Enforce Two-Factor Authentication (2FA) — requires server MFA setup"
+                    checked={false}
+                    onChange={() => {}}
+                  />
+                </div>
+
+                {/* Requires server-side cron — not wired yet */}
+                <div
+                  title="Automatic backups require a server-side cron job (e.g. pg_dump via Edge Function). Not configurable from the client."
+                  className="opacity-50 cursor-not-allowed select-none"
+                >
+                  <Switch
+                    label="Automatic Database Backup — requires server-side cron setup"
+                    checked={false}
+                    onChange={() => {}}
+                  />
+                </div>
               </div>
 
               <div className="pt-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider mb-2 text-amber-600">Manual database actions</h4>
+                <h4 className="text-xs font-bold uppercase tracking-wider mb-1 text-amber-600">Manual database actions</h4>
+                <p className="text-[10px] mb-3" style={{ color: "var(--muted-foreground)" }}>
+                  Backup and restore require a server-side Supabase Edge Function or pg_dump integration.
+                  These buttons are disabled until that server function is deployed.
+                </p>
                 <div className="flex gap-2">
-                  <button type="button" className="cc-btn cc-btn-outline text-xs gap-1.5">
+                  <button
+                    type="button"
+                    disabled
+                    title="Deploy a Supabase Edge Function that calls pg_dump to enable this."
+                    className="cc-btn cc-btn-outline text-xs gap-1.5 opacity-40 cursor-not-allowed"
+                  >
                     <RefreshCw className="h-3.5 w-3.5" /> Force Backup Dump
                   </button>
-                  <button type="button" className="cc-btn cc-btn-danger text-xs gap-1.5">
+                  <button
+                    type="button"
+                    disabled
+                    title="Deploy a Supabase Edge Function with restore capability to enable this."
+                    className="cc-btn cc-btn-danger text-xs gap-1.5 opacity-40 cursor-not-allowed"
+                  >
                     Restore Previous Snapshot
                   </button>
                 </div>

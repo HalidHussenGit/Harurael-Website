@@ -17,7 +17,7 @@ type ProfileRecord = {
   full_name: string | null;
   email: string;
   avatar_url: string | null;
-  role: "admin" | "editor" | "user";
+  role: "super_admin" | "admin" | "editor" | "user";
   status: string;
   created_at: string;
 };
@@ -31,7 +31,7 @@ function UsersPage() {
 
   // Edit role modal state
   const [selectedUser, setSelectedUser] = useState<ProfileRecord | null>(null);
-  const [selectedRole, setSelectedRole] = useState<"admin" | "editor" | "user">("user");
+  const [selectedRole, setSelectedRole] = useState<"super_admin" | "admin" | "editor" | "user">("user");
   const [savingRole, setSavingRole] = useState(false);
 
   useEffect(() => {
@@ -248,6 +248,7 @@ function UsersPage() {
                   onChange={(e) => setSelectedRole(e.target.value as any)}
                   className="cc-select"
                 >
+                  <option value="super_admin">Super Admin (System Owner)</option>
                   <option value="admin">Admin (Full write and configuration access)</option>
                   <option value="editor">Editor (Modify website content, cannot change security details)</option>
                   <option value="user">User (Read-only portal accessor)</option>

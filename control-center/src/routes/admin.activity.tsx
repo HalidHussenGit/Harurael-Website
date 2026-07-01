@@ -1,48 +1,72 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Activity, Shield, RefreshCw, Trash2, Search, Filter, ShieldAlert, CheckCircle2
 } from "lucide-react";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { Toast } from "@/components/shared";
+import { Toast, Spinner } from "@/components/shared";
 import { formatDate } from "@/lib/utils";
+import { supabase } from "@/lib/supabase";
 
 export const Route = createFileRoute("/admin/activity")({
   component: ActivityLogsPage,
 });
 
-const initialLogs = [
-  { id: "1", user: "aman@harurael.com", action: "Updated CMS Home hero banners text", target: "CMS / Homepage Hero", ip: "197.156.91.24", time: "2026-06-29T18:42:00Z", severity: "info" },
-  { id: "2", user: "admin@harurael.com", action: "Assigned Administrator Role to member editor@harurael.com", target: "System / Users Registry", ip: "197.156.91.24", time: "2026-06-29T17:33:00Z", severity: "warning" },
-  { id: "3", user: "aman@harurael.com", action: "Created New Service Item: AI-Driven ERP automation", target: "Content / Services", ip: "197.156.91.24", time: "2026-06-29T16:12:00Z", severity: "info" },
-  { id: "4", user: "aman@harurael.com", action: "Uploaded file enterprise_banner.png to media bucket", target: "Media Library / upload", ip: "197.156.91.24", time: "2026-06-29T15:05:00Z", severity: "info" },
-  { id: "5", user: "system@harurael.com", action: "Automatic database dump backup created", target: "Database / cron backup", ip: "127.0.0.1", time: "2026-06-29T03:00:00Z", severity: "info" },
-  { id: "6", user: "editor@harurael.com", action: "Attempted to delete system user aman@harurael.com (Denied)", target: "System / Users Registry", ip: "197.156.12.115", time: "2026-06-28T22:18:00Z", severity: "danger" },
-];
+type LogRecord = {
+  id: string;
+  action: string;
+  table_name: string | null;
+  record_id: string | null;
+  details: Record<string, any> | null;
+  created_at: string;
+  profiles: { email: string | null } | null;
+};
 
 function ActivityLogsPage() {
-  const [logs, setLogs] = useState(initialLogs);
+  const [logs, setLogs] = useState<LogRecord[]>([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
-  function handleClearLogs() {
-    if (!confirm("Permanently clear security logs audit trail? This action is logged.")) return;
-    setLogs([{
-      id: "new_log",
-      user: "super-admin",
-      action: "Cleared activity logs audit trail registry",
-      target: "System / Security Logs",
-      ip: "197.156.91.24",
-      time: new Date().toISOString(),
-      severity: "warning"
-    }]);
-    setToast({ type: "success", message: "Logs registry cleared successfully." });
+  useEffect(() => { fetchLogs(); }, []);
+
+  async function fetchLogs() {
+    setLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from("activity_logs")
+        .select("*, profiles(email)")
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      setLogs(data || []);
+    } catch (err: any) {
+      setToast({ type: "error", message: "Failed to load logs: " + err.message });
+    } finally {
+      setLoading(false);
+    }
   }
 
-  const filtered = logs.filter(l => 
-    l.user.toLowerCase().includes(search.toLowerCase()) ||
+  async function handleClearLogs() {
+    if (!confirm("Permanently clear security logs audit trail? This action cannot be undone.")) return;
+    try {
+      const { error } = await supabase
+        .from("activity_logs")
+        .delete()
+        .neq("id", "00000000-0000-0000-0000-000000000000");
+      if (error) throw error;
+      setLogs([]);
+      setToast({ type: "success", message: "Logs registry cleared from database." });
+    } catch (err: any) {
+      setToast({ type: "error", message: "Failed to purge logs: " + err.message });
+    }
+  }
+
+  const filtered = logs.filter(l =>
+    (l.profiles?.email || "").toLowerCase().includes(search.toLowerCase()) ||
     l.action.toLowerCase().includes(search.toLowerCase()) ||
-    l.target.toLowerCase().includes(search.toLowerCase())
+    (l.table_name || "").toLowerCase().includes(search.toLowerCase()) ||
+    (l.details?.target || "").toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -53,9 +77,14 @@ function ActivityLogsPage() {
         title="Security Audit Trail"
         description="Immutable registry of database transactions, layout changes, user escalations, and system actions."
         actions={
-          <button onClick={handleClearLogs} className="cc-btn cc-btn-danger !h-8 text-xs gap-1.5">
-            <Trash2 className="h-3.5 w-3.5" /> Purge Logs Registry
-          </button>
+          <div className="flex items-center gap-2">
+            <button onClick={fetchLogs} className="cc-btn cc-btn-outline !h-8 text-xs gap-1.5">
+              <RefreshCw className="h-3.5 w-3.5" /> Refresh
+            </button>
+            <button onClick={handleClearLogs} className="cc-btn cc-btn-danger !h-8 text-xs gap-1.5">
+              <Trash2 className="h-3.5 w-3.5" /> Purge Logs Registry
+            </button>
+          </div>
         }
       />
 
@@ -66,7 +95,7 @@ function ActivityLogsPage() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filter logs by action, username, IP address..."
+            placeholder="Filter logs by action, username, table..."
             className="cc-input !h-9 pl-9"
           />
         </div>
@@ -85,42 +114,56 @@ function ActivityLogsPage() {
             </tr>
           </thead>
           <tbody>
-            {filtered.length === 0 ? (
+            {loading ? (
+              <tr>
+                <td colSpan={5} className="py-16">
+                  <div className="flex flex-col items-center gap-2">
+                    <Spinner size={24} />
+                    <span className="text-xs text-muted-foreground">Loading audit logs…</span>
+                  </div>
+                </td>
+              </tr>
+            ) : filtered.length === 0 ? (
               <tr>
                 <td colSpan={5} className="text-center py-16 text-xs text-muted-foreground">
-                  No matching audit logs.
+                  {logs.length === 0
+                    ? "No audit log entries yet. Logs will appear here as actions are performed."
+                    : "No matching audit logs."}
                 </td>
               </tr>
             ) : (
               filtered.map((log) => {
-                const badgeColor = log.severity === "danger" 
-                  ? "bg-red-500/10 text-red-600 border border-red-500/20" 
-                  : log.severity === "warning"
+                const severity = (log.details?.severity as string) ?? "info";
+                const badgeColor = severity === "danger"
+                  ? "bg-red-500/10 text-red-600 border border-red-500/20"
+                  : severity === "warning"
                   ? "bg-amber-500/10 text-amber-600 border border-amber-500/20"
                   : "bg-green-500/10 text-green-600 border border-green-500/20";
                 return (
                   <tr key={log.id}>
                     <td>
                       <span className="text-[11px] font-semibold text-muted-foreground">
-                        {new Date(log.time).toLocaleString()}
+                        {new Date(log.created_at).toLocaleString()}
                       </span>
                     </td>
                     <td>
                       <div className="flex items-center gap-2 text-left">
-                        <span className={`h-2 w-2 rounded-full shrink-0 ${log.severity === "danger" ? "bg-red-500" : log.severity === "warning" ? "bg-amber-500" : "bg-emerald-500"}`} />
+                        <span className={`h-2 w-2 rounded-full shrink-0 ${severity === "danger" ? "bg-red-500" : severity === "warning" ? "bg-amber-500" : "bg-emerald-500"}`} />
                         <span className="text-xs font-bold leading-normal">{log.action}</span>
                       </div>
                     </td>
                     <td>
                       <span className="text-[10px] font-bold tracking-wider uppercase bg-muted border px-2 py-0.5 rounded text-muted-foreground">
-                        {log.target}
+                        {log.table_name || log.details?.target || "—"}
                       </span>
                     </td>
                     <td>
-                      <span className="text-xs font-mono">{log.user}</span>
+                      <span className="text-xs font-mono">{log.profiles?.email || "system"}</span>
                     </td>
                     <td>
-                      <span className="text-xs font-mono" style={{ color: "var(--muted-foreground)" }}>{log.ip}</span>
+                      <span className="text-xs font-mono" style={{ color: "var(--muted-foreground)" }}>
+                        {log.details?.ip || "—"}
+                      </span>
                     </td>
                   </tr>
                 );

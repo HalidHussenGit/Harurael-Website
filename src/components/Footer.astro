@@ -1,4 +1,6 @@
 ---
+import { getServiceCategories } from '../lib/services';
+
 interface Props {
   settings?: {
     company_name?: string;
@@ -11,6 +13,8 @@ interface Props {
 }
 
 const { settings } = Astro.props;
+
+const categories = await getServiceCategories();
 
 const companyName = settings?.company_name || 'Harurael Digital Technologies';
 const companyDescription = settings?.company_description || 'Innovative digital solutions for businesses, organizations, entrepreneurs, and individuals.';
@@ -76,10 +80,22 @@ const copyright = settings?.copyright || `© ${new Date().getFullYear()} Harurae
       <div>
         <h4 class="font-semibold text-gray-900 dark:text-white mb-4 md:mb-6 text-base md:text-lg">Services</h4>
         <ul class="space-y-3">
-          <li><a href="/services" class="text-gray-600 dark:text-gray-400 hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors text-sm md:text-base">Software Development</a></li>
-          <li><a href="/services" class="text-gray-600 dark:text-gray-400 hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors text-sm md:text-base">Website Development</a></li>
-          <li><a href="/services" class="text-gray-600 dark:text-gray-400 hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors text-sm md:text-base">Mobile Applications</a></li>
-          <li><a href="/services" class="text-gray-600 dark:text-gray-400 hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors text-sm md:text-base">AI Solutions</a></li>
+          {categories.length > 0 ? (
+            categories.slice(0, 5).map((cat) => (
+              <li>
+                <a href={`/services#${cat.slug}`} class="text-gray-600 dark:text-gray-400 hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors text-sm md:text-base">
+                  {cat.name}
+                </a>
+              </li>
+            ))
+          ) : (
+            <>
+              <li><a href="/services" class="text-gray-600 dark:text-gray-400 hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors text-sm md:text-base">Software Development</a></li>
+              <li><a href="/services" class="text-gray-600 dark:text-gray-400 hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors text-sm md:text-base">Website Development</a></li>
+              <li><a href="/services" class="text-gray-600 dark:text-gray-400 hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors text-sm md:text-base">Mobile Applications</a></li>
+              <li><a href="/services" class="text-gray-600 dark:text-gray-400 hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors text-sm md:text-base">AI Solutions</a></li>
+            </>
+          )}
         </ul>
       </div>
 
