@@ -1,0 +1,182 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getServices, getServiceCategories } from '../../lib/services';
+
+const [services, categories] = await Promise.all([
+  getServices(),
+  getServiceCategories(),
+]);
+
+const serviceIcons = ['💻', '🌐', '📱', '🎨', '🤖', '🚀', '📊', '📈', '🔒', '🎥'];
+const fallbackServiceImages = [
+  'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80',
+  'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80',
+  'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80',
+  'https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=1200&q=80',
+  'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&q=80',
+];
+---
+
+<Layout
+  title="Services - Harurael Digital Technologies"
+  description="Comprehensive digital solutions tailored to your unique business needs."
+>
+  <!-- Hero -->
+  <section class="bg-gray-50 dark:bg-gray-900 py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center">
+        <h1 class="text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+          Our Services
+        </h1>
+        <p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+          Comprehensive digital solutions tailored to your unique business needs.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Category filter tabs (client-side) -->
+  {categories.length > 1 && (
+    <section class="py-6 md:py-8 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 sticky top-16 md:top-20 z-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap gap-2 md:gap-3 justify-center">
+          <button
+            class="category-btn active px-5 py-2 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-medium transition-all"
+            data-category="all"
+          >
+            All Services
+          </button>
+          {categories.map((cat: any) => (
+            <button
+              class="category-btn px-5 py-2 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition-all"
+              data-category={cat.slug}
+            >
+              {cat.name}
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Services List -->
+  {services.length > 0 ? (
+    <section class="py-12 md:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="space-y-10 md:space-y-16" id="servicesContainer">
+          {services.map((service: any, i: number) => (
+            <div
+              class="service-item grid lg:grid-cols-2 gap-8 lg:gap-12 items-center scroll-animate"
+              data-category={service.category?.slug || 'uncategorized'}
+            >
+              <div class={`order-first ${i % 2 !== 0 ? 'lg:order-last' : ''}`}>
+                <img
+                  src={service.image || fallbackServiceImages[i % fallbackServiceImages.length]}
+                  alt={service.title}
+                  class="rounded-2xl w-full shadow-sm border border-gray-200 dark:border-gray-800 object-cover h-48 sm:h-72"
+                  loading="lazy"
+                  onerror={`this.onerror=null; this.src='${fallbackServiceImages[i % fallbackServiceImages.length]}';`}
+                />
+              </div>
+              <div>
+                <div class="flex items-center gap-3 mb-4">
+                  <span class="text-4xl">{service.icon || serviceIcons[i % serviceIcons.length]}</span>
+                  {service.category?.name && (
+                    <span class="text-sm text-yellow-600 dark:text-yellow-400 font-medium bg-yellow-50 dark:bg-yellow-900/20 px-3 py-1 rounded-full">
+                      {service.category.name}
+                    </span>
+                  )}
+                </div>
+                <h2 class="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white mb-4">{service.title}</h2>
+                <p class="text-gray-600 dark:text-gray-400 mb-6">{service.short_description}</p>
+
+                {service.full_description && (
+                  <div class="mb-6 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800">
+                    <p class="text-gray-600 dark:text-gray-400 text-sm">{service.full_description}</p>
+                  </div>
+                )}
+
+                <div class="flex flex-wrap gap-3">
+                  {service.slug && (
+                    <a href={`/services/${service.slug}`} class="inline-flex items-center gap-2 bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 text-gray-900 font-bold px-6 py-3 rounded-xl transition-all shadow-md hover:-translate-y-0.5">
+                      Learn More
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                      </svg>
+                    </a>
+                  )}
+                  <a href="/contact" class="inline-flex items-center bg-gray-900 dark:bg-white text-white dark:text-gray-900 px-6 py-3 rounded-xl font-semibold hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors">
+                    Discuss Project
+                  </a>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  ) : (
+    <section class="py-32">
+      <div class="max-w-xl mx-auto px-4 text-center">
+        <div class="text-6xl mb-6">🚀</div>
+        <img
+          src={fallbackServiceImages[0]}
+          alt="Digital services workspace"
+          class="w-full h-72 object-cover rounded-2xl mb-8 border border-gray-200 dark:border-gray-800 shadow-sm"
+          loading="lazy"
+        />
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Services Coming Soon</h2>
+        <p class="text-gray-600 dark:text-gray-400 mb-8">
+          Our team is adding services to the database. Check back soon.
+        </p>
+        <a href="/contact" class="inline-flex items-center bg-gray-900 dark:bg-white text-white dark:text-gray-900 px-8 py-3 rounded-lg font-semibold hover:bg-gray-800 transition-colors">
+          Contact Us
+        </a>
+      </div>
+    </section>
+  )}
+
+  <!-- CTA -->
+  <section class="py-12 md:py-20 bg-gray-50 dark:bg-gray-900">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h2 class="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-6">
+        Ready to Get Started?
+      </h2>
+      <p class="text-gray-600 dark:text-gray-400 mb-10 max-w-2xl mx-auto">
+        Let's discuss how we can help transform your business with our digital solutions.
+      </p>
+      <a href="/contact" class="inline-flex items-center bg-gray-900 dark:bg-white text-white dark:text-gray-900 px-10 py-4 rounded-lg font-semibold hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors">
+        Contact Us Today
+      </a>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  // Client-side category filter
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.category-btn');
+  const items = document.querySelectorAll<HTMLElement>('.service-item');
+
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const selected = btn.dataset.category || 'all';
+
+      // Update button states
+      buttons.forEach(b => {
+        b.classList.remove('active', 'bg-gray-900', 'dark:bg-white', 'text-white', 'dark:text-gray-900');
+        b.classList.add('bg-gray-100', 'dark:bg-gray-800', 'text-gray-900', 'dark:text-gray-100');
+      });
+      btn.classList.remove('bg-gray-100', 'dark:bg-gray-800', 'text-gray-900', 'dark:text-gray-100');
+      btn.classList.add('active', 'bg-gray-900', 'dark:bg-white', 'text-white', 'dark:text-gray-900');
+
+      // Filter items
+      items.forEach(item => {
+        if (selected === 'all' || item.dataset.category === selected) {
+          item.style.display = '';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    });
+  });
+</script>
