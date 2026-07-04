@@ -39,8 +39,8 @@ function DashboardPage() {
           supabase.from("services").select("*", { count: "exact", head: true }),
           supabase.from("portfolio_projects").select("*", { count: "exact", head: true }),
           supabase.from("courses").select("*", { count: "exact", head: true }),
-          supabase.from("messages").select("*", { count: "exact", head: true }),
-          supabase.from("messages").select("*").order("created_at", { ascending: false }).limit(4),
+          supabase.from("contact_messages").select("*", { count: "exact", head: true }),
+          supabase.from("contact_messages").select("*").order("created_at", { ascending: false }).limit(4),
           supabase.from("portfolio_projects").select("*").order("created_at", { ascending: false }).limit(3),
           supabase
             .from("visitor_logs")

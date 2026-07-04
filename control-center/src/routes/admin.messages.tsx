@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
-  Mail, Star, Archive, Trash2, Search, Inbox, ShieldCheck, X,
-  CheckCircle2, RefreshCw, Send, AlertTriangle, AlertCircle
+  Mail, Archive, Trash2, Search, Inbox,
+  CheckCircle2, RefreshCw, AlertCircle
 } from "lucide-react";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Spinner, Toast } from "@/components/shared";
@@ -20,7 +20,7 @@ type MessageRecord = {
   phone: string | null;
   subject: string | null;
   message: string;
-  status: "unread" | "read" | "archived";
+  is_read: boolean;
   created_at: string;
 };
 
@@ -28,14 +28,11 @@ function MessagesInboxPage() {
   const [messages, setMessages] = useState<MessageRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<"all" | "unread" | "archived">("all");
+  const [filter, setFilter] = useState<"all" | "unread" | "read">("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
-
-  // reply parameters
-  const [replyText, setReplyText] = useState("");
-  const [sendingReply, setSendingReply] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
     fetchMessages();
@@ -45,14 +42,16 @@ function MessagesInboxPage() {
     setLoading(true);
     try {
       const { data, error } = await supabase
-        .from("messages")
+        .from("contact_messages")
         .select("*")
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      setMessages(data || []);
-      if (data && data.length > 0) {
-        setSelectedId(data[0].id);
+      const rows = data || [];
+      setMessages(rows);
+      setUnreadCount(rows.filter(m => !m.is_read).length);
+      if (rows.length > 0) {
+        setSelectedId(rows[0].id);
       }
     } catch (err: any) {
       setToast({ type: "error", message: "Failed to load messages: " + err.message });
@@ -63,66 +62,48 @@ function MessagesInboxPage() {
 
   const selectedMessage = messages.find(m => m.id === selectedId);
 
-  // Mark message status
-  async function updateStatus(id: string, status: "unread" | "read" | "archived") {
+  async function markRead(id: string, is_read: boolean) {
     try {
       const { error } = await supabase
-        .from("messages")
-        .update({ status })
+        .from("contact_messages")
+        .update({ is_read })
         .eq("id", id);
 
       if (error) throw error;
-      setMessages(prev => prev.map(m => m.id === id ? { ...m, status } : m));
-      setToast({ type: "success", message: `Message marked as ${status}!` });
+      setMessages(prev =>
+        prev.map(m => m.id === id ? { ...m, is_read } : m)
+      );
+      setUnreadCount(prev => is_read ? Math.max(0, prev - 1) : prev + 1);
     } catch (err: any) {
-      setToast({ type: "error", message: "Failed to update message status: " + err.message });
+      setToast({ type: "error", message: "Failed to update: " + err.message });
     }
   }
 
-  // Delete message
   async function handleDelete(id: string) {
     if (!confirm("Are you sure you want to delete this message permanently?")) return;
     try {
-      const { error } = await supabase.from("messages").delete().eq("id", id);
+      const { error } = await supabase.from("contact_messages").delete().eq("id", id);
       if (error) throw error;
+      const deleted = messages.find(m => m.id === id);
       setMessages(prev => prev.filter(m => m.id !== id));
-      if (selectedId === id) {
-        setSelectedId(null);
-      }
+      if (deleted && !deleted.is_read) setUnreadCount(prev => Math.max(0, prev - 1));
+      if (selectedId === id) setSelectedId(null);
       setToast({ type: "success", message: "Message deleted successfully." });
     } catch (err: any) {
       setToast({ type: "error", message: "Failed to delete: " + err.message });
     }
   }
 
-  // Reply simulation
-  async function handleSendReply(e: React.FormEvent) {
-    e.preventDefault();
-    if (!replyText.trim() || !selectedMessage) return;
-    setSendingReply(true);
-    try {
-      // Simulate sending email through standard SMTP/API
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      // Mark selected message as read automatically
-      await updateStatus(selectedMessage.id, "read");
-      setReplyText("");
-      setToast({ type: "success", message: `Reply successfully dispatched to ${selectedMessage.email}!` });
-    } catch (err: any) {
-      setToast({ type: "error", message: "Failed to dispatch reply: " + err.message });
-    } finally {
-      setSendingReply(false);
-    }
-  }
-
   const filtered = messages.filter(m => {
-    const matchesSearch = m.name.toLowerCase().includes(search.toLowerCase()) || 
-                          m.email.toLowerCase().includes(search.toLowerCase()) || 
-                          (m.subject && m.subject.toLowerCase().includes(search.toLowerCase())) ||
-                          m.message.toLowerCase().includes(search.toLowerCase());
-    
-    if (filter === "unread") return matchesSearch && m.status === "unread";
-    if (filter === "archived") return matchesSearch && m.status === "archived";
-    return matchesSearch && m.status !== "archived"; // All (excluding archived)
+    const matchesSearch =
+      m.name.toLowerCase().includes(search.toLowerCase()) ||
+      m.email.toLowerCase().includes(search.toLowerCase()) ||
+      (m.subject && m.subject.toLowerCase().includes(search.toLowerCase())) ||
+      m.message.toLowerCase().includes(search.toLowerCase());
+
+    if (filter === "unread") return matchesSearch && !m.is_read;
+    if (filter === "read")   return matchesSearch && m.is_read;
+    return matchesSearch;
   });
 
   return (
@@ -130,20 +111,27 @@ function MessagesInboxPage() {
       {toast && <Toast type={toast.type} message={toast.message} onClose={() => setToast(null)} />}
 
       <PageHeader
-        title="Operational Inbox"
-        description="All contact form submissions, quotes requests, and site leads appear here automatically."
+        title="Contact Messages"
+        description="All contact form submissions appear here. Click a message to read it — it is automatically marked as read."
         actions={
-          <button onClick={fetchMessages} className="cc-btn cc-btn-outline !h-8 text-xs gap-1">
-            <RefreshCw className="h-3 w-3" /> Refresh
-          </button>
+          <div className="flex items-center gap-3">
+            {unreadCount > 0 && (
+              <span className="flex items-center gap-1.5 text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-full">
+                <AlertCircle className="h-3.5 w-3.5" />
+                {unreadCount} unread
+              </span>
+            )}
+            <button onClick={fetchMessages} className="cc-btn cc-btn-outline !h-8 text-xs gap-1">
+              <RefreshCw className="h-3 w-3" /> Refresh
+            </button>
+          </div>
         }
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[70vh]">
-        
-        {/* Left Side: Inbox List Panel */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6" style={{ height: "72vh" }}>
+
+        {/* Left: Inbox list */}
         <div className="cc-card !p-0 flex flex-col h-full bg-card overflow-hidden">
-          {/* Header search bar */}
           <div className="p-3 border-b space-y-2" style={{ borderColor: "var(--border)" }}>
             <div className="relative">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5" style={{ color: "var(--muted-foreground)" }} />
@@ -154,34 +142,28 @@ function MessagesInboxPage() {
                 className="cc-input !h-8 !pl-8 text-xs"
               />
             </div>
-            {/* Filter tags bar */}
             <div className="flex gap-1">
-              {[
-                { key: "all", label: "Active" },
-                { key: "unread", label: "Unread" },
-                { key: "archived", label: "Archived" },
-              ].map(f => (
+              {(["all", "unread", "read"] as const).map(f => (
                 <button
-                  key={f.key}
-                  onClick={() => setFilter(f.key as any)}
-                  className={`cc-tab !px-2.5 !py-1 text-[11px] ${filter === f.key ? "active" : ""}`}
+                  key={f}
+                  onClick={() => setFilter(f)}
+                  className={`cc-tab !px-2.5 !py-1 text-[11px] capitalize ${filter === f ? "active" : ""}`}
                 >
-                  {f.label}
+                  {f === "all" ? "All" : f === "unread" ? `Unread (${unreadCount})` : "Read"}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Messages list container */}
           <div className="flex-1 overflow-y-auto divide-y" style={{ borderColor: "var(--border)" }}>
             {loading ? (
               <div className="flex flex-col items-center justify-center py-20 gap-2">
                 <Spinner />
-                <span className="text-[10px] text-muted-foreground">Syncing inbox files…</span>
+                <span className="text-[10px] text-muted-foreground">Loading messages…</span>
               </div>
             ) : filtered.length === 0 ? (
               <div className="text-center py-16 text-xs text-muted-foreground">
-                No active messages in folder.
+                No messages in this filter.
               </div>
             ) : (
               filtered.map((msg) => (
@@ -189,56 +171,70 @@ function MessagesInboxPage() {
                   key={msg.id}
                   onClick={() => {
                     setSelectedId(msg.id);
-                    if (msg.status === "unread") {
-                      updateStatus(msg.id, "read");
-                    }
+                    if (!msg.is_read) markRead(msg.id, true);
                   }}
-                  className={`p-3 text-left cursor-pointer transition-all hover:bg-[var(--accent)] select-none ${
-                    selectedId === msg.id ? "bg-[var(--accent)] font-semibold border-l-2 border-amber-500" : ""
+                  className={`p-3 cursor-pointer transition-all hover:bg-[var(--accent)] select-none ${
+                    selectedId === msg.id
+                      ? "bg-[var(--accent)] border-l-2 border-amber-500"
+                      : ""
                   }`}
                 >
                   <div className="flex justify-between items-start gap-2">
-                    <span className="text-xs font-bold truncate">{msg.name}</span>
-                    <span className="text-[9px] text-muted-foreground shrink-0">{formatDate(msg.created_at)}</span>
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      {!msg.is_read && (
+                        <span className="h-2 w-2 rounded-full shrink-0" style={{ background: "var(--brand)" }} />
+                      )}
+                      <span className={`text-xs truncate ${!msg.is_read ? "font-bold" : "font-medium"}`}>
+                        {msg.name}
+                      </span>
+                    </div>
+                    <span className="text-[9px] text-muted-foreground shrink-0">
+                      {formatDate(msg.created_at)}
+                    </span>
                   </div>
-                  <div className="flex items-center gap-1.5 mt-0.5">
-                    {msg.status === "unread" && (
-                      <span className="h-1.5 w-1.5 rounded-full shrink-0" style={{ background: "var(--brand)" }} />
-                    )}
-                    <p className="text-xs truncate">{msg.subject || "No Subject Specified"}</p>
-                  </div>
-                  <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">{msg.message}</p>
+                  <p className="text-xs truncate mt-0.5 text-muted-foreground">
+                    {msg.subject || "No subject"}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
+                    {msg.message}
+                  </p>
                 </div>
               ))
             )}
           </div>
         </div>
 
-        {/* Right Side: Message details panel */}
-        <div className="cc-card lg:col-span-2 flex flex-col justify-between h-full bg-card overflow-hidden">
+        {/* Right: Message detail */}
+        <div className="cc-card lg:col-span-2 flex flex-col h-full bg-card overflow-hidden">
           {selectedMessage ? (
-            <div className="flex flex-col h-full divide-y divide-border" style={{ borderColor: "var(--border)" }}>
-              {/* Header actions */}
-              <div className="p-4 flex items-center justify-between">
-                <div>
-                  <h3 className="text-sm font-bold truncate">{selectedMessage.subject || "No Subject Specified"}</h3>
-                  <p className="text-[11px]" style={{ color: "var(--muted-foreground)" }}>
-                    From: <span className="font-semibold text-foreground">{selectedMessage.name}</span> &lt;{selectedMessage.email}&gt;
+            <div className="flex flex-col h-full">
+              {/* Header */}
+              <div className="p-4 border-b flex items-start justify-between gap-4" style={{ borderColor: "var(--border)" }}>
+                <div className="min-w-0">
+                  <h3 className="text-sm font-bold truncate">
+                    {selectedMessage.subject || "No Subject"}
+                  </h3>
+                  <p className="text-[11px] mt-0.5" style={{ color: "var(--muted-foreground)" }}>
+                    From: <span className="font-semibold text-foreground">{selectedMessage.name}</span>{" "}
+                    &lt;{selectedMessage.email}&gt;
                   </p>
                   {selectedMessage.phone && (
-                    <p className="text-[10px]" style={{ color: "var(--muted-foreground)" }}>
+                    <p className="text-[11px]" style={{ color: "var(--muted-foreground)" }}>
                       Phone: <span className="font-semibold text-foreground">{selectedMessage.phone}</span>
                     </p>
                   )}
+                  <p className="text-[10px] mt-1" style={{ color: "var(--muted-foreground)" }}>
+                    {new Date(selectedMessage.created_at).toLocaleString()}
+                  </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   <button
-                    onClick={() => updateStatus(selectedMessage.id, selectedMessage.status === "archived" ? "read" : "archived")}
+                    onClick={() => markRead(selectedMessage.id, !selectedMessage.is_read)}
                     className="cc-btn cc-btn-outline !h-8 text-xs gap-1"
-                    title="Archive"
+                    title={selectedMessage.is_read ? "Mark as unread" : "Mark as read"}
                   >
-                    <Archive className="h-3.5 w-3.5" />
-                    {selectedMessage.status === "archived" ? "Unarchive" : "Archive"}
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    {selectedMessage.is_read ? "Unread" : "Mark read"}
                   </button>
                   <button
                     onClick={() => handleDelete(selectedMessage.id)}
@@ -251,43 +247,15 @@ function MessagesInboxPage() {
                 </div>
               </div>
 
-              {/* Message Content */}
-              <div className="flex-1 overflow-y-auto p-5 text-left text-sm leading-relaxed whitespace-pre-line">
+              {/* Body */}
+              <div className="flex-1 overflow-y-auto p-6 text-sm leading-relaxed whitespace-pre-wrap" style={{ color: "var(--foreground)" }}>
                 {selectedMessage.message}
               </div>
-
-              {/* Quick Reply Form block */}
-              <div className="p-4 bg-muted/20">
-                <form onSubmit={handleSendReply} className="space-y-3">
-                  <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      Quick email reply to {selectedMessage.name}
-                    </label>
-                    <textarea
-                      rows={4}
-                      value={replyText}
-                      onChange={(e) => setReplyText(e.target.value)}
-                      placeholder={`Draft reply email details to send to ${selectedMessage.email}…`}
-                      className="cc-textarea text-xs"
-                    />
-                  </div>
-                  <div className="flex justify-end gap-2">
-                    <button
-                      type="submit"
-                      disabled={sendingReply || !replyText.trim()}
-                      className="cc-btn cc-btn-primary !h-8 text-xs gap-1.5 font-bold"
-                    >
-                      {sendingReply ? <Spinner size={12} /> : <><Send className="h-3.5 w-3.5" /> Send Reply</>}
-                    </button>
-                  </div>
-                </form>
-              </div>
-
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center h-full gap-2 text-muted-foreground text-xs">
               <Inbox className="h-8 w-8 opacity-25" />
-              <span>Select an inquiry from the inbox pane to view details.</span>
+              <span>Select a message from the inbox pane to read it.</span>
             </div>
           )}
         </div>

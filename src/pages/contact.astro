@@ -230,6 +230,7 @@ const seoDesc = page?.seo_description || 'Get in touch with our team.';
 
       const name = (document.getElementById('fullName') as HTMLInputElement).value.trim();
       const email = (document.getElementById('email') as HTMLInputElement).value.trim();
+      const phone = (document.getElementById('phone') as HTMLInputElement).value.trim();
       const projectType = (document.getElementById('projectType') as HTMLSelectElement).value;
       const messageText = (document.getElementById('message') as HTMLTextAreaElement).value.trim();
 
@@ -248,10 +249,10 @@ const seoDesc = page?.seo_description || 'Get in touch with our team.';
           .insert([{
             name,
             email,
+            phone: phone || null,
             subject,
             message: messageText,
-            status: 'pending',
-            read: false,
+            is_read: false,
           }]);
 
         if (error) throw error;

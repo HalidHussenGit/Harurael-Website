@@ -396,6 +396,7 @@ export async function getFAQs() {
 export async function submitContactMessage(payload: {
   name: string;
   email: string;
+  phone?: string;
   subject: string;
   message: string;
 }): Promise<string | null> {
@@ -404,10 +405,10 @@ export async function submitContactMessage(payload: {
     .insert([{
       name: payload.name,
       email: payload.email,
+      phone: payload.phone || null,
       subject: payload.subject,
       message: payload.message,
-      status: 'pending',
-      read: false,
+      is_read: false,
     }]);
 
   if (error) {

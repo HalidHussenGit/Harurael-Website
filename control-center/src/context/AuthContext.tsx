@@ -66,9 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const isAdmin = 
     profile?.role === "admin" || 
-    profile?.role === "super_admin" || 
-    profile?.role === "editor" || 
-    user?.email?.endsWith("@harurael.com") || 
+    profile?.role === "super_admin" ||
     false;
 
   return (

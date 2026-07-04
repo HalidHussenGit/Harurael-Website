@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Globe, Briefcase, FolderKanban, GraduationCap,
   Image as ImageIcon, Mail, Users, BarChart3, Activity,
   Settings, LogOut, Sparkles, ChevronDown, ChevronRight,
-  PanelLeftClose, PanelLeftOpen, FileText,
+  PanelLeftClose, PanelLeftOpen, FileText, ClipboardList,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
@@ -50,6 +50,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
     label: "Inbox",
     items: [
       { title: "Messages", url: "/admin/messages", icon: Mail, badge: "●" },
+      { title: "Registrations", url: "/admin/registrations", icon: ClipboardList },
     ],
   },
   {
