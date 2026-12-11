@@ -1,0 +1,44 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+
+const name = 'Gebremariam Birhanu';
+const role = 'Database Engineer';
+---
+
+<Layout
+  title={`${name} | Harurael Digital Technologies`}
+  description={`${name} is a ${role} at Harurael Digital Technologies, where he works on database architecture and security for client projects.`}
+>
+  <article class="mx-auto grid w-full max-w-5xl gap-8 px-4 py-12 sm:px-6 sm:py-16 md:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] md:items-center lg:gap-16 lg:px-8 lg:py-24">
+    <figure class="w-full max-w-[21rem]">
+      <div class="overflow-hidden rounded-2xl border border-gold-300 bg-gradient-to-br from-gold-100 to-gold-400 shadow-sm dark:border-gold-700 dark:from-gold-600 dark:to-gold-400">
+        <img
+          src="/team/Gebremariam-Birhanu/portrait.webp"
+          width="760"
+          height="1112"
+          alt={`Portrait of ${name}`}
+          class="block h-auto w-full"
+        />
+      </div>
+      <figcaption class="mt-2">
+        <a
+          href="https://github.com/gebre-Git/"
+          class="inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-gray-700 underline decoration-gold-600 underline-offset-4 hover:text-gold-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-600 dark:text-gray-300 dark:hover:text-gold-300"
+        >
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.71 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.24-5.11-5.56 0-1.23.44-2.23 1.16-3.01-.12-.28-.5-1.43.11-2.97 0 0 .94-.3 3.09 1.15a10.75 10.75 0 0 1 5.63 0c2.15-1.45 3.08-1.15 3.08-1.15.61 1.55.23 2.69.11 2.97.72.78 1.15 1.76 1.15 3.01 0 4.33-2.63 5.28-5.13 5.56.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.25 11.25 0 0 0 12 .75Z" />
+          </svg>
+          github.com/gebre-Git
+        </a>
+      </figcaption>
+    </figure>
+
+    <div>
+      <h1 class="max-w-[14ch] break-words text-4xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-5xl lg:text-6xl">{name}</h1>
+      <p class="mt-4 text-lg font-semibold text-gold-800 dark:text-gold-300">{role}</p>
+      <p class="mt-6 max-w-prose border-t border-gray-200 pt-5 text-base leading-relaxed text-gray-600 dark:border-gray-800 dark:text-gray-300">
+        Gebremariam Birhanu works on database architecture and security for Harurael’s client projects. He designs how applications organize and access data and helps put safeguards in place to protect sensitive information. His work supports reliable applications and gives clients a database structure they can build on as their needs grow.
+      </p>
+    </div>
+  </article>
+</Layout>
